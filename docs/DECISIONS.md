@@ -11,7 +11,7 @@ Owned by the human. Claude Code implements around these and does not change them
 Ledger and counts, plus `channel_order`, a read-only imported marketplace order feed.
 Listings are derived from LIST/DELIST events, not stored in their own table.
 
-**Why:** TODO
+**Why:** I want three separate records to check against each other: the book (what the system says we have), the latest physical count (what is actually there), and the marketplace's sales record. The book and the count show me there is a discrepancy. The sales record gives me somewhere to start investigating why.
 
 | Sub-decision | Value | Status |
 |---|---|---|
@@ -24,7 +24,7 @@ Listings are derived from LIST/DELIST events, not stored in their own table.
 Discriminated union: `RecordMissingSale`, `ResolveOversell`, `Reclassify`, `NoAction`.
 All share `root_cause`, `evidence[]`, `confidence` and `rationale`.
 
-**Why:** TODO
+**Why:** Stock can be over or under for many reasons. For the MVP I cover three: a sale that was never recorded, one card sold to two buyers, and a card counted under the wrong condition. Each has its own action. Real life has more causes, such as theft or stock that arrived and was never recorded, so the fourth option is "no action": the agent says it doesn't have enough evidence instead of guessing.
 
 | Sub-decision | Value | Status |
 |---|---|---|
@@ -37,7 +37,7 @@ All share `root_cause`, `evidence[]`, `confidence` and `rationale`.
 Capability map in code, plus a read-only SQLite connection for the agent's tools.
 No hash-chained audit log.
 
-**Why:** TODO
+**Why:** The agent can hallucinate, so it has no write access to the database. It can only propose a change, and a person has to review and approve it before the ledger is updated.
 
 | Sub-decision | Value | Status |
 |---|---|---|
@@ -49,7 +49,7 @@ No hash-chained audit log.
 18 scenarios: 5 per root cause across easy and hard tiers, plus 3 controls labelled
 `insufficient_evidence`.
 
-**Why:** TODO
+**Why:** Easy cases alone won't prove the agent works in real life, where the problem is buried among normal sales and listings. So each cause has easy and hard cases. I also added three cases where the right answer is "not enough evidence", because if the agent guesses, the wrong causes end up in our records, and any later analysis of why stock goes missing would be inaccurate. After the MVP, I want to build that analysis: tracking which causes come up most, so the seller can fix the source of the problem.
 
 ### Root cause signatures
 
