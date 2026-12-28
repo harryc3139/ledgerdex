@@ -17,6 +17,7 @@ Listings are derived from LIST/DELIST events, not stored in their own table.
 |---|---|---|
 | Condition scale | NM / LP / MP / HP / DMG | Default |
 | Quantity sign | `qty > 0` with sign implied by type; only ADJUST is signed | Default |
+| Ledger event time | Two fields: `occurred_at` (when it happened) and `recorded_at` (when it was entered). On-hand as of a count uses `occurred_at` | Chosen |
 
 ## D2. ProposedAction schema: B (Chosen)
 
