@@ -18,6 +18,7 @@ Listings are derived from LIST/DELIST events, not stored in their own table.
 | Condition scale | NM / LP / MP / HP / DMG | Default |
 | Quantity sign | `qty > 0` with sign implied by type; only ADJUST is signed | Default |
 | Ledger event time | Two fields: `occurred_at` (when it happened) and `recorded_at` (when it was entered). On-hand as of a count uses `occurred_at` | Chosen |
+| Sales channels | eBay, which has an order feed, and in-person card shows, which don't. Cards taken to a show are entered as listed at the show | Chosen |
 
 ## D2. ProposedAction schema: B (Chosen)
 
@@ -31,6 +32,7 @@ All share `root_cause`, `evidence[]`, `confidence` and `rationale`.
 | Evidence item | `{source, id, note}`; every id is verified in code before queueing | Default |
 | Confidence | `low` / `medium` / `high` | Default |
 | `NoAction` / `insufficient_evidence` | Included (required by D4 option C) | Chosen via D4 |
+| Approving a `Reclassify` | The approver checks the actual card first. If the count was wrong, they reject it and recount | Chosen |
 
 ## D3. Permission model: B (Chosen)
 
@@ -55,7 +57,10 @@ No hash-chained audit log.
 
 I write these before M2. Variance = counted - on_hand.
 
-- **unrecorded_sale:** TODO
-- **double_listed:** TODO
-- **wrong_condition:** TODO
-- **insufficient_evidence** (what the 3 controls contain): TODO
+- **unrecorded_sale:** The count is lower than the book. There is an eBay order from before the count with no matching sale in the book, and its quantity equals the shortage.
+- **double_listed:** The count is higher than the book, and the book is below zero. The same card was listed on eBay and at a card show, and a sale was entered for each, but there was only one card to sell.
+- **wrong_condition:** Two conditions of the same card are off by equal and opposite amounts, so the card's total matches the book. No unmatched eBay order explains the difference.
+- **insufficient_evidence:** There is a variance, but the records don't show why: no unmatched eBay order, no double sale, and no opposite variance on another condition of the same card. The three controls are:
+  1. A card show sale nobody entered (count below the book)
+  2. Stock that arrived and was never recorded (count above the book, and the book is not below zero)
+  3. A lost or stolen card (count below the book)
