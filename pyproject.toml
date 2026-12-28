@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ledgerdex"
+version = "0.1.0"
+description = "Governed LLM operations desk for a small trading card seller"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "anthropic>=2,<3",
+    "fastapi",
+    "pydantic>=2,<3",
+    "uvicorn",
+]
+
+[project.optional-dependencies]
+dev = ["httpx", "pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
