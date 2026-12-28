@@ -42,9 +42,17 @@ Python 3.12, stdlib sqlite3, Pydantic v2, FastAPI + uvicorn, anthropic SDK, pyte
     python3.12 -m venv .venv                      # first time only
     .venv/bin/pip install -e ".[dev]"             # first time only
     .venv/bin/pytest -q                           # unit tests, no network
+    .venv/bin/python -m ledgerdex init            # create ledgerdex.db, seed cards
 
 CLI and API commands are added here by the milestone that builds them.
 
-## Milestone discipline
-One milestone = one commit. Stop at the end of each milestone for human review.
-Do not create a later milestone's files early.
+## Milestone workflow (from M1 on)
+- One branch and one PR per milestone, branched from an up-to-date `main`.
+- Never push to `main` directly.
+- Keep the PR description short: what changed, how it was verified, and the files the
+  human must review.
+- Stop once the PR is open. The human reviews and squash merges. Never merge a PR or
+  enable auto-merge.
+- Start the next milestone only after the human has merged and says to go.
+- Do not create a later milestone's files early.
+- GitHub Actions runs pytest on every PR (.github/workflows/tests.yml).
