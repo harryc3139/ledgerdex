@@ -1,4 +1,4 @@
-"""Append to the ledger, and derive every quantity from it.
+"""Record events, orders and counts, and derive every quantity from the ledger.
 
 `as_of` filters on occurred_at, not recorded_at: a sale entered late still counts from
 the moment it happened. Leave it out to include every event.
@@ -7,7 +7,7 @@ the moment it happened. Leave it out to include every event.
 import sqlite3
 
 from ledgerdex.audit import write_audit
-from ledgerdex.models import AuditEntry, LedgerEvent, Variance
+from ledgerdex.models import AuditEntry, ChannelOrder, LedgerEvent, PhysicalCount, Variance
 
 
 def append_event(conn: sqlite3.Connection, event: LedgerEvent) -> LedgerEvent:
@@ -35,6 +35,44 @@ def append_event(conn: sqlite3.Connection, event: LedgerEvent) -> LedgerEvent:
     return stored
 
 
+def import_order(conn: sqlite3.Connection, order: ChannelOrder) -> None:
+    """Store one row of the marketplace order feed, with its audit row. Never commits."""
+    values = order.model_dump(mode="json", exclude={"id"})
+    cursor = conn.execute(
+        "INSERT INTO channel_order (channel, order_ref, sku_id, qty, ordered_at)"
+        " VALUES (:channel, :order_ref, :sku_id, :qty, :ordered_at)",
+        values,
+    )
+    _audit_seed(conn, "IMPORT_ORDER", "channel_order", cursor.lastrowid, order.ordered_at, values)
+
+
+def record_count(conn: sqlite3.Connection, count: PhysicalCount) -> None:
+    """Store a physical count, with its audit row. Never commits."""
+    values = count.model_dump(mode="json", exclude={"id"})
+    cursor = conn.execute(
+        "INSERT INTO physical_count (sku_id, counted_qty, counted_at, counted_by)"
+        " VALUES (:sku_id, :counted_qty, :counted_at, :counted_by)",
+        values,
+    )
+    _audit_seed(conn, "RECORD_COUNT", "physical_count", cursor.lastrowid, count.counted_at, values)
+
+
+def _audit_seed(
+    conn: sqlite3.Connection, action: str, entity_type: str, entity_id: int, ts: str, after: dict
+) -> None:
+    write_audit(
+        conn,
+        AuditEntry(
+            ts=ts,
+            actor="seed",
+            action=action,
+            entity_type=entity_type,
+            entity_id=str(entity_id),
+            after=after,
+        ),
+    )
+
+
 def on_hand(conn: sqlite3.Connection, sku_id: int, as_of: str | None = None) -> int:
     """Units the books say we hold. LIST and DELIST do not move stock."""
     row = conn.execute(
@@ -50,16 +88,23 @@ def on_hand(conn: sqlite3.Connection, sku_id: int, as_of: str | None = None) -> 
 def listed_by_channel(
     conn: sqlite3.Connection, sku_id: int, as_of: str | None = None
 ) -> dict[str, int]:
-    """Units listed per channel: LIST minus DELIST. A SELL does not close a listing."""
+    """Units currently listed per channel.
+
+    LIST opens units; DELIST or a SELL on the same channel closes them. Events are replayed
+    in order because a sale with nothing listed must not cancel a later listing.
+    """
     rows = conn.execute(
-        "SELECT channel, SUM(CASE type WHEN 'LIST' THEN qty ELSE -qty END) AS listed"
-        " FROM ledger_event"
-        " WHERE sku_id = :sku_id AND type IN ('LIST', 'DELIST')"
+        "SELECT channel, type, qty FROM ledger_event"
+        " WHERE sku_id = :sku_id AND channel IS NOT NULL AND type IN ('LIST', 'DELIST', 'SELL')"
         "   AND (:as_of IS NULL OR occurred_at <= :as_of)"
-        " GROUP BY channel HAVING listed <> 0 ORDER BY channel",
+        " ORDER BY occurred_at, id",
         {"sku_id": sku_id, "as_of": as_of},
     )
-    return {row["channel"]: row["listed"] for row in rows}
+    listed: dict[str, int] = {}
+    for row in rows:
+        change = row["qty"] if row["type"] == "LIST" else -row["qty"]
+        listed[row["channel"]] = max(0, listed.get(row["channel"], 0) + change)
+    return {channel: qty for channel, qty in sorted(listed.items()) if qty}
 
 
 def variance_for_card(conn: sqlite3.Connection, card_id: str) -> list[Variance]:

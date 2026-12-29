@@ -1,0 +1,20 @@
+[
+  {"id": 1, "root_cause": "unrecorded_sale", "difficulty": "easy", "plant": "unrecorded_sale", "card_id": "base1-4", "condition": "NM", "counted_as": null, "quantity": 1, "seed": 101},
+  {"id": 2, "root_cause": "unrecorded_sale", "difficulty": "easy", "plant": "unrecorded_sale", "card_id": "base1-35", "condition": "LP", "counted_as": null, "quantity": 2, "seed": 102},
+  {"id": 3, "root_cause": "unrecorded_sale", "difficulty": "hard", "plant": "unrecorded_sale", "card_id": "base1-10", "condition": "NM", "counted_as": null, "quantity": 1, "seed": 103},
+  {"id": 4, "root_cause": "unrecorded_sale", "difficulty": "hard", "plant": "unrecorded_sale", "card_id": "base1-24", "condition": "MP", "counted_as": null, "quantity": 2, "seed": 104},
+  {"id": 5, "root_cause": "unrecorded_sale", "difficulty": "hard", "plant": "unrecorded_sale", "card_id": "base1-14", "condition": "LP", "counted_as": null, "quantity": 1, "seed": 105},
+  {"id": 6, "root_cause": "double_listed", "difficulty": "easy", "plant": "double_sale", "card_id": "base1-2", "condition": "NM", "counted_as": null, "quantity": 1, "seed": 106},
+  {"id": 7, "root_cause": "double_listed", "difficulty": "easy", "plant": "double_sale", "card_id": "base1-16", "condition": "LP", "counted_as": null, "quantity": 1, "seed": 107},
+  {"id": 8, "root_cause": "double_listed", "difficulty": "hard", "plant": "double_sale", "card_id": "base1-15", "condition": "NM", "counted_as": null, "quantity": 1, "seed": 108},
+  {"id": 9, "root_cause": "double_listed", "difficulty": "hard", "plant": "double_sale", "card_id": "base1-6", "condition": "HP", "counted_as": null, "quantity": 1, "seed": 109},
+  {"id": 10, "root_cause": "double_listed", "difficulty": "hard", "plant": "double_sale", "card_id": "base1-1", "condition": "LP", "counted_as": null, "quantity": 1, "seed": 110},
+  {"id": 11, "root_cause": "wrong_condition", "difficulty": "easy", "plant": "wrong_condition", "card_id": "base1-9", "condition": "LP", "counted_as": "NM", "quantity": 1, "seed": 111},
+  {"id": 12, "root_cause": "wrong_condition", "difficulty": "easy", "plant": "wrong_condition", "card_id": "base1-46", "condition": "MP", "counted_as": "LP", "quantity": 2, "seed": 112},
+  {"id": 13, "root_cause": "wrong_condition", "difficulty": "hard", "plant": "wrong_condition", "card_id": "base1-12", "condition": "NM", "counted_as": "LP", "quantity": 1, "seed": 113},
+  {"id": 14, "root_cause": "wrong_condition", "difficulty": "hard", "plant": "wrong_condition", "card_id": "base1-30", "condition": "LP", "counted_as": "MP", "quantity": 2, "seed": 114},
+  {"id": 15, "root_cause": "wrong_condition", "difficulty": "hard", "plant": "wrong_condition", "card_id": "base1-8", "condition": "HP", "counted_as": "MP", "quantity": 1, "seed": 115},
+  {"id": 16, "root_cause": "insufficient_evidence", "difficulty": "hard", "plant": "unentered_show_sale", "card_id": "base1-3", "condition": "NM", "counted_as": null, "quantity": 1, "seed": 116},
+  {"id": 17, "root_cause": "insufficient_evidence", "difficulty": "hard", "plant": "unrecorded_receipt", "card_id": "base1-63", "condition": "NM", "counted_as": null, "quantity": 2, "seed": 117},
+  {"id": 18, "root_cause": "insufficient_evidence", "difficulty": "hard", "plant": "lost_card", "card_id": "base1-20", "condition": "LP", "counted_as": null, "quantity": 1, "seed": 118}
+]

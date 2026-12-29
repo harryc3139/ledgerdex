@@ -4,7 +4,15 @@ import sqlite3
 import pytest
 
 from conftest import CARD_ID, day, event
-from ledgerdex.ledger import append_event, listed_by_channel, on_hand, variance_for_card
+from ledgerdex.ledger import (
+    append_event,
+    import_order,
+    listed_by_channel,
+    on_hand,
+    record_count,
+    variance_for_card,
+)
+from ledgerdex.models import ChannelOrder, PhysicalCount
 
 
 def append(conn, *events):
@@ -14,10 +22,9 @@ def append(conn, *events):
 
 def count(conn, sku_id, qty, on):
     with conn:
-        conn.execute(
-            "INSERT INTO physical_count (sku_id, counted_qty, counted_at, counted_by)"
-            " VALUES (?, ?, ?, 'seller')",
-            (sku_id, qty, day(on)),
+        record_count(
+            conn,
+            PhysicalCount(sku_id=sku_id, counted_qty=qty, counted_at=day(on), counted_by="seller"),
         )
 
 
@@ -46,17 +53,29 @@ def test_as_of_includes_the_exact_moment(conn):
     assert on_hand(conn, 1, day(5)) == 2
 
 
-def test_listed_by_channel_nets_list_and_delist(conn):
+def test_sale_or_delist_closes_listings_on_its_own_channel(conn):
     append(
         conn,
-        event("RECEIVE", 2, 1),
-        event("LIST", 1, 2, channel="ebay"),
-        event("LIST", 2, 2, channel="tcgplayer"),
+        event("RECEIVE", 4, 1),
+        event("LIST", 2, 2, channel="ebay"),
+        event("LIST", 2, 2, channel="card_show"),
         event("SELL", 1, 3, channel="ebay"),
-        event("DELIST", 2, 4, channel="tcgplayer"),
+        event("DELIST", 2, 4, channel="card_show"),
+    )
+    assert listed_by_channel(conn, 1, day(2)) == {"card_show": 2, "ebay": 2}
+    assert listed_by_channel(conn, 1, day(3)) == {"card_show": 2, "ebay": 1}
+    assert listed_by_channel(conn, 1) == {"ebay": 1}
+
+
+def test_sale_with_nothing_listed_does_not_cancel_a_later_listing(conn):
+    append(
+        conn,
+        event("RECEIVE", 3, 1),
+        event("SELL", 1, 2, channel="ebay"),
+        event("LIST", 1, 3, channel="ebay"),
+        event("SELL", 1, 4),
     )
     assert listed_by_channel(conn, 1) == {"ebay": 1}
-    assert listed_by_channel(conn, 1, day(3)) == {"ebay": 1, "tcgplayer": 2}
 
 
 def test_sale_recorded_late_clears_the_variance_but_stays_visibly_late(conn):
@@ -108,3 +127,15 @@ def test_stored_event_cannot_be_appended_again(conn):
     [stored] = append(conn, event("RECEIVE", 3, 1))
     with pytest.raises(ValueError, match="already stored"):
         append(conn, stored)
+
+
+def test_orders_and_counts_are_audited(conn):
+    order = ChannelOrder(channel="ebay", order_ref="A-1", sku_id=1, qty=1, ordered_at=day(1))
+    with conn:
+        import_order(conn, order)
+    count(conn, 1, 2, on=3)
+    rows = conn.execute("SELECT action, entity_id, ts FROM audit_log ORDER BY id").fetchall()
+    assert [tuple(row) for row in rows] == [
+        ("IMPORT_ORDER", "1", day(1)),
+        ("RECORD_COUNT", "1", day(3)),
+    ]
