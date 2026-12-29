@@ -9,7 +9,7 @@ Owned by the human. Claude Code implements around these and does not change them
 ## D1. Data sources: B (Chosen)
 
 Ledger and counts, plus `channel_order`, a read-only imported marketplace order feed.
-Listings are derived from LIST/DELIST events, not stored in their own table.
+Listings are derived from ledger events, not stored in their own table.
 
 **Why:** I want three separate records to check against each other: the book (what the system says we have), the latest physical count (what is actually there), and the marketplace's sales record. The book and the count show me there is a discrepancy. The sales record gives me somewhere to start investigating why.
 
@@ -18,6 +18,7 @@ Listings are derived from LIST/DELIST events, not stored in their own table.
 | Condition scale | NM / LP / MP / HP / DMG | Default |
 | Quantity sign | `qty > 0` with sign implied by type; only ADJUST is signed | Default |
 | Ledger event time | Two fields: `occurred_at` (when it happened) and `recorded_at` (when it was entered). On-hand as of a count uses `occurred_at` | Chosen |
+| Closing a listing | A sale closes its listing on the same channel automatically. DELIST is for listings that end without a sale | Chosen |
 | Sales channels | eBay, which has an order feed, and in-person card shows, which don't. Cards taken to a show are entered as listed at the show | Chosen |
 
 ## D2. ProposedAction schema: B (Chosen)
