@@ -1,4 +1,4 @@
-"""The only place that writes to audit_log."""
+"""The only place that writes to audit_log, and the way to read it back."""
 
 import json
 import sqlite3
@@ -26,3 +26,33 @@ def write_audit(conn: sqlite3.Connection, entry: AuditEntry) -> None:
             _to_json(entry.after),
         ),
     )
+
+
+def read_audit(
+    conn: sqlite3.Connection, entity_type: str | None = None, entity_id: str | None = None
+) -> list[AuditEntry]:
+    """Entries in the order they were written, optionally for one kind of entity or one entity."""
+    rows = conn.execute(
+        "SELECT * FROM audit_log"
+        " WHERE (:entity_type IS NULL OR entity_type = :entity_type)"
+        "   AND (:entity_id IS NULL OR entity_id = :entity_id)"
+        " ORDER BY id",
+        {"entity_type": entity_type, "entity_id": entity_id},
+    )
+    return [
+        AuditEntry(
+            id=row["id"],
+            ts=row["ts"],
+            actor=row["actor"],
+            action=row["action"],
+            entity_type=row["entity_type"],
+            entity_id=row["entity_id"],
+            before=_from_json(row["before_json"]),
+            after=_from_json(row["after_json"]),
+        )
+        for row in rows
+    ]
+
+
+def _from_json(text: str | None) -> dict[str, Any] | None:
+    return None if text is None else json.loads(text)

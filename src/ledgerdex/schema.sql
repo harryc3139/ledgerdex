@@ -118,3 +118,20 @@ BEGIN SELECT RAISE(ABORT, 'proposed_action cannot be deleted'); END;
 CREATE TRIGGER proposed_action_no_replace BEFORE INSERT ON proposed_action
 WHEN EXISTS (SELECT 1 FROM proposed_action WHERE id = NEW.id)
 BEGIN SELECT RAISE(ABORT, 'proposed_action content is immutable'); END;
+
+-- A decision is made once. PENDING goes to APPROVED or REJECTED, and APPROVED to APPLIED.
+
+CREATE TRIGGER proposed_action_decided_once
+BEFORE UPDATE OF status, decided_by, decided_at, decision_reason ON proposed_action
+WHEN NOT (
+    (OLD.status = 'PENDING' AND NEW.status IN ('APPROVED', 'REJECTED'))
+    OR (OLD.status = 'APPROVED' AND NEW.status = 'APPLIED'
+        AND NEW.decided_by IS OLD.decided_by
+        AND NEW.decided_at IS OLD.decided_at
+        AND NEW.decision_reason IS OLD.decision_reason)
+)
+BEGIN SELECT RAISE(ABORT, 'proposed_action is already decided'); END;
+
+CREATE TRIGGER proposed_action_starts_pending BEFORE INSERT ON proposed_action
+WHEN NEW.status <> 'PENDING'
+BEGIN SELECT RAISE(ABORT, 'proposed_action must start as PENDING'); END;
