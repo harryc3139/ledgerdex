@@ -9,12 +9,23 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
+import anthropic
+
+from ledgerdex.agent import MODEL, AgentRun
 from ledgerdex.authz import Principal
 from ledgerdex.db import connect_ro, connect_rw, init_db, load_cards, seed_cards
 from ledgerdex.ledger import listed_by_channel, variance_for_card
 from ledgerdex.models import TIMESTAMP_FORMAT
+from ledgerdex.runner import run_agent
 from ledgerdex.scenarios import ScenarioSpec, build_scenario, load_specs
 from ledgerdex.tools import ToolError, run_tool
+
+
+RUNS_DIR = Path("eval_runs")
+
+
+def _now() -> str:
+    return datetime.now(UTC).strftime(TIMESTAMP_FORMAT)
 
 
 def _refuse_existing(path: Path) -> None:
@@ -28,7 +39,7 @@ def _init(path: Path) -> None:
     with closing(connect_rw(path)) as conn:
         init_db(conn)
         with conn:
-            seed_cards(conn, cards, datetime.now(UTC).strftime(TIMESTAMP_FORMAT))
+            seed_cards(conn, cards, _now())
     print(f"Created {path} with {len(cards)} cards.")
 
 
@@ -102,6 +113,38 @@ def _tool(scenario_id: int, name: str, arguments: str) -> None:
     print(json.dumps(json.loads(result), indent=2))
 
 
+def _run_agent(scenario_id: int, path: Path | None) -> None:
+    """Build a scenario and let the live agent investigate it. Costs money."""
+    spec = _spec(scenario_id)
+    path = path or Path(f"scenario-{scenario_id}.db")
+    _refuse_existing(path)
+    client = anthropic.Anthropic()
+    try:
+        client.models.retrieve(MODEL)  # free, and fails before anything is created or billed
+    except (TypeError, anthropic.APIError) as error:  # the SDK raises TypeError without credentials
+        sys.exit(f"Cannot reach {MODEL}: {error}")
+    with closing(connect_rw(path)) as conn:
+        build_scenario(conn, spec)
+    run, proposal_id = run_agent(client, path, spec.card_id, _now())
+    RUNS_DIR.mkdir(exist_ok=True)
+    transcript = RUNS_DIR / f"scenario-{scenario_id}-{run.run_id}.json"
+    transcript.write_text(run.model_dump_json(indent=2))
+    _print_run(run, proposal_id)
+    print(f"\nDatabase: {path}\nTranscript: {transcript}")
+
+
+def _print_run(run: AgentRun, proposal_id: int | None) -> None:
+    print(f"Outcome: {run.outcome}" + (f" ({run.detail})" if run.detail else ""))
+    if run.proposal is not None:
+        print(f"Proposal {proposal_id}, waiting for approval:")
+        print(run.proposal.model_dump_json(indent=2))
+    print(
+        f"{run.turns} turns, {len(run.tool_calls)} tool calls, models {sorted(set(run.models))}\n"
+        f"Tokens: {run.input_tokens} input, {run.cache_read_tokens} cache read,"
+        f" {run.cache_write_tokens} cache write, {run.output_tokens} output"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="ledgerdex")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -114,6 +157,9 @@ def main() -> None:
     tool.add_argument("id", type=int)
     tool.add_argument("name")
     tool.add_argument("arguments", help='JSON, for example \'{"card_id": "base1-16"}\'')
+    agent = commands.add_parser("run-agent", help="investigate a scenario with the live model (costs money)")
+    agent.add_argument("id", type=int)
+    agent.add_argument("--db", type=Path, help="where to create the database (default scenario-<id>.db)")
     args = parser.parse_args()
     if args.command == "init":
         _init(args.db)
@@ -121,6 +167,8 @@ def main() -> None:
         _scenario(args.id, args.db)
     elif args.command == "tool":
         _tool(args.id, args.name, args.arguments)
+    elif args.command == "run-agent":
+        _run_agent(args.id, args.db)
 
 
 if __name__ == "__main__":

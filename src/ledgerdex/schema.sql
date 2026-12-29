@@ -57,6 +57,7 @@ CREATE TABLE channel_order (
 
 CREATE TABLE proposed_action (
     id              INTEGER PRIMARY KEY,
+    card_id         TEXT NOT NULL REFERENCES card (id),  -- a NoAction names no SKU
     payload_json    TEXT NOT NULL CHECK (json_valid(payload_json)),
     root_cause      TEXT GENERATED ALWAYS AS (json_extract(payload_json, '$.root_cause')) STORED,
     status          TEXT NOT NULL DEFAULT 'PENDING'
@@ -108,7 +109,7 @@ BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
 -- What the approver saw must be what gets applied: only the decision may change.
 
 CREATE TRIGGER proposed_action_payload_fixed
-BEFORE UPDATE OF id, payload_json, created_by, created_at ON proposed_action
+BEFORE UPDATE OF id, card_id, payload_json, created_by, created_at ON proposed_action
 BEGIN SELECT RAISE(ABORT, 'proposed_action content is immutable'); END;
 
 CREATE TRIGGER proposed_action_no_delete BEFORE DELETE ON proposed_action
