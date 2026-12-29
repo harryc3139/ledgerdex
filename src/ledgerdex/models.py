@@ -154,13 +154,14 @@ class Evidence(Model):
 
 
 class _Proposal(Model):
-    root_cause: RootCause
+    root_cause: RootCause  # each action below allows exactly one
     confidence: Confidence
     rationale: Text
 
 
 class RecordMissingSale(_Proposal):
     type: Literal["record_missing_sale"] = "record_missing_sale"
+    root_cause: Literal[RootCause.UNRECORDED_SALE]
     sku_id: PositiveInt
     quantity: PositiveInt
     order_ref: Text
@@ -169,6 +170,7 @@ class RecordMissingSale(_Proposal):
 
 class ResolveOversell(_Proposal):
     type: Literal["resolve_oversell"] = "resolve_oversell"
+    root_cause: Literal[RootCause.DOUBLE_LISTED]
     sku_id: PositiveInt
     quantity: PositiveInt
     order_refs: list[Text] = Field(min_length=1)
@@ -177,6 +179,7 @@ class ResolveOversell(_Proposal):
 
 class Reclassify(_Proposal):
     type: Literal["reclassify"] = "reclassify"
+    root_cause: Literal[RootCause.WRONG_CONDITION]
     from_sku_id: PositiveInt
     to_sku_id: PositiveInt
     quantity: PositiveInt
@@ -191,6 +194,7 @@ class Reclassify(_Proposal):
 
 class NoAction(_Proposal):
     type: Literal["no_action"] = "no_action"
+    root_cause: Literal[RootCause.INSUFFICIENT_EVIDENCE]
     evidence: list[Evidence] = Field(default_factory=list)
 
 

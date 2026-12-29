@@ -28,6 +28,14 @@ def cite(source, id_):
     return {"source": source, "id": id_, "note": "why it matters"}
 
 
+CAUSE = {
+    "record_missing_sale": "unrecorded_sale",
+    "resolve_oversell": "double_listed",
+    "reclassify": "wrong_condition",
+    "no_action": "insufficient_evidence",
+}
+
+
 def proposal(type_="record_missing_sale", **fields):
     details = {
         "record_missing_sale": {"sku_id": 1, "quantity": 1, "order_ref": "A-1"},
@@ -38,7 +46,7 @@ def proposal(type_="record_missing_sale", **fields):
     return proposed_action_adapter.validate_python(
         {
             "type": type_,
-            "root_cause": "insufficient_evidence",
+            "root_cause": CAUSE[type_],
             "confidence": "low",
             "rationale": "test",
             "evidence": [cite("ledger_event", 1)],
