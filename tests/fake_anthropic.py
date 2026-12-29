@@ -6,6 +6,8 @@ from types import SimpleNamespace
 
 from anthropic.types.beta import BetaMessage
 
+from ledgerdex.agent import MODEL
+
 _ids = count(1)
 
 
@@ -21,7 +23,7 @@ def tool_use(name, **arguments):
     return {"type": "tool_use", "id": f"toolu_{next(_ids)}", "name": name, "input": arguments}
 
 
-def reply(*blocks, stop_reason=None, model="claude-opus-5-5", **fields):
+def reply(*blocks, stop_reason=None, model=MODEL, **fields):
     calls_tool = any(b["type"] == "tool_use" for b in blocks)
     return BetaMessage.model_validate(
         {
@@ -49,6 +51,7 @@ class FakeAnthropic:
     def __init__(self, *script):
         self.script = list(script)
         self.requests = []
+        self.models = SimpleNamespace(retrieve=lambda model: SimpleNamespace(id=model))
         self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
 
     def _create(self, **request):

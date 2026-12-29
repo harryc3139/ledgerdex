@@ -18,7 +18,7 @@ from ledgerdex.grounding import grounding_problems
 from ledgerdex.models import Model, ProposedAction
 from ledgerdex.tools import ToolError, explain, run_tool, tool_definitions
 
-MODEL = "claude-opus-5-5"
+MODEL = "claude-haiku-5-5"  # the default; run-agent --model overrides it
 EFFORT = "medium"
 MAX_TOKENS = 16_000
 MAX_TURNS = 12
@@ -84,12 +84,13 @@ class AgentRun(Model):
 
     run_id: str
     card_id: str
+    model: str  # the model we asked for
     outcome: Outcome
     detail: str | None = None
     proposal: ProposedAction | None = None
     tool_calls: list[ToolCall]
     turns: int
-    models: list[str]  # which model answered each turn; differs from MODEL after a fallback
+    models: list[str]  # which model answered each turn; differs from `model` after a fallback
     input_tokens: int
     cache_read_tokens: int
     cache_write_tokens: int
@@ -119,16 +120,21 @@ def propose_action_definition() -> dict[str, Any]:
     }
 
 
-def investigate(client: anthropic.Anthropic, conn: sqlite3.Connection, card_id: str) -> AgentRun:
+def investigate(
+    client: anthropic.Anthropic, conn: sqlite3.Connection, card_id: str, model: str = MODEL
+) -> AgentRun:
     """Run one investigation. API failures become an outcome, so no run goes unrecorded."""
-    return _Investigation(client, conn, card_id).run()
+    return _Investigation(client, conn, card_id, model).run()
 
 
 class _Investigation:
-    def __init__(self, client: anthropic.Anthropic, conn: sqlite3.Connection, card_id: str) -> None:
+    def __init__(
+        self, client: anthropic.Anthropic, conn: sqlite3.Connection, card_id: str, model: str
+    ) -> None:
         self.client = client
         self.conn = conn
         self.card_id = card_id
+        self.model = model
         self.tools = [*tool_definitions(), propose_action_definition()]
         self.messages: list[Any] = [
             {"role": "user", "content": f"Investigate the stock discrepancy on card {card_id}."}
@@ -171,15 +177,16 @@ class _Investigation:
 
     def _ask(self) -> BetaMessage:
         return self.client.beta.messages.create(
-            model=MODEL,
+            model=self.model,
             max_tokens=MAX_TOKENS,
             system=SYSTEM_PROMPT,
             tools=self.tools,
-            tool_choice={"type": "auto"},  # this model rejects a forced tool choice
+            tool_choice={"type": "auto"},  # Haiku skips thinking if forced; Opus rejects it
             thinking={"type": "adaptive", "display": "summarized"},  # readable in the transcript
             output_config={"effort": EFFORT},
             cache_control={"type": "ephemeral"},
             # If a safety classifier declines, the API retries on the model Anthropic recommends.
+            # Haiku has no such fallback: there a declined request simply stays a refusal.
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
             messages=self.messages,
@@ -228,6 +235,7 @@ class _Investigation:
         return AgentRun(
             run_id=uuid.uuid4().hex,
             card_id=self.card_id,
+            model=self.model,
             outcome=outcome,
             detail=detail,
             proposal=proposal,

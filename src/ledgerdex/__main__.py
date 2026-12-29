@@ -113,19 +113,19 @@ def _tool(scenario_id: int, name: str, arguments: str) -> None:
     print(json.dumps(json.loads(result), indent=2))
 
 
-def _run_agent(scenario_id: int, path: Path | None) -> None:
+def _run_agent(scenario_id: int, path: Path | None, model: str) -> None:
     """Build a scenario and let the live agent investigate it. Costs money."""
     spec = _spec(scenario_id)
     path = path or Path(f"scenario-{scenario_id}.db")
     _refuse_existing(path)
     client = anthropic.Anthropic()
     try:
-        client.models.retrieve(MODEL)  # free, and fails before anything is created or billed
+        client.models.retrieve(model)  # free, and fails before anything is created or billed
     except (TypeError, anthropic.APIError) as error:  # the SDK raises TypeError without credentials
-        sys.exit(f"Cannot reach {MODEL}: {error}")
+        sys.exit(f"Cannot reach {model}: {error}")
     with closing(connect_rw(path)) as conn:
         build_scenario(conn, spec)
-    run, proposal_id = run_agent(client, path, spec.card_id, _now())
+    run, proposal_id = run_agent(client, path, spec.card_id, _now(), model)
     RUNS_DIR.mkdir(exist_ok=True)
     transcript = RUNS_DIR / f"scenario-{scenario_id}-{run.run_id}.json"
     transcript.write_text(run.model_dump_json(indent=2))
@@ -160,6 +160,7 @@ def main() -> None:
     agent = commands.add_parser("run-agent", help="investigate a scenario with the live model (costs money)")
     agent.add_argument("id", type=int)
     agent.add_argument("--db", type=Path, help="where to create the database (default scenario-<id>.db)")
+    agent.add_argument("--model", default=MODEL, help="model to run (default %(default)s)")
     args = parser.parse_args()
     if args.command == "init":
         _init(args.db)
@@ -168,7 +169,7 @@ def main() -> None:
     elif args.command == "tool":
         _tool(args.id, args.name, args.arguments)
     elif args.command == "run-agent":
-        _run_agent(args.id, args.db)
+        _run_agent(args.id, args.db, args.model)
 
 
 if __name__ == "__main__":

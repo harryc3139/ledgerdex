@@ -9,6 +9,7 @@ import httpx
 import pytest
 
 from ledgerdex import agent
+from ledgerdex.__main__ import main
 from ledgerdex.agent import MAX_TURNS, Outcome, investigate, propose_action_definition
 from ledgerdex.approvals import NotGrounded, submit
 from ledgerdex.authz import NotAuthorized, Principal
@@ -120,7 +121,7 @@ def test_every_request_follows_the_api_rules(path, right):
     client = FakeAnthropic(reply(counts()), reply(propose(right)))
     run_agent(client, path, CARD, TS)
     for request in client.requests:
-        assert request["model"] == "claude-opus-5-5"
+        assert request["model"] == "claude-haiku-5-5"
         assert request["tool_choice"] == {"type": "auto"}
         assert request["output_config"]["effort"]
         assert request["thinking"]["type"] == "adaptive"
@@ -253,8 +254,12 @@ def test_a_fallback_model_is_recorded_and_its_marker_sent_back(path, right):
         "to": {"model": "claude-opus-4-8"},
         "trigger": {"type": "refusal", "category": "cyber"},
     }
-    client = FakeAnthropic(reply(marker, counts(), model="claude-opus-4-8"), reply(propose(right)))
-    run, _ = run_agent(client, path, CARD, TS)
+    client = FakeAnthropic(
+        reply(marker, counts(), model="claude-opus-4-8"),
+        reply(propose(right), model="claude-opus-5-5"),
+    )
+    run, _ = run_agent(client, path, CARD, TS, "claude-opus-5-5")
+    assert run.model == "claude-opus-5-5"
     assert run.models == ["claude-opus-4-8", "claude-opus-5-5"]
     assert client.requests[1]["messages"][1]["content"][0].type == "fallback"
     assert run.transcript[1]["content"][0]["from"] == {"model": "claude-opus-5-5"}
@@ -323,3 +328,21 @@ def test_proposal_schema_uses_only_what_strict_mode_supports():
     definition = propose_action_definition()
     assert definition["strict"] is True and definition["input_schema"]["type"] == "object"
     check(definition["input_schema"])
+
+
+@pytest.mark.parametrize(
+    ("flags", "expected"),
+    [([], "claude-haiku-5-5"), (["--model", "claude-opus-5-5"], "claude-opus-5-5")],
+)
+def test_the_cli_model_option_reaches_every_request(tmp_path, monkeypatch, flags, expected):
+    client = FakeAnthropic(reply(text("Done.")), reply(text("Done.")))  # two requests, then it gives up
+    checked = []
+    client.models.retrieve = checked.append
+    monkeypatch.setattr("ledgerdex.__main__.anthropic.Anthropic", lambda: client)
+    monkeypatch.setattr("sys.argv", ["ledgerdex", "run-agent", "3", *flags])
+    monkeypatch.chdir(tmp_path)
+    main()
+    assert checked == [expected]
+    assert {r["model"] for r in client.requests} == {expected}
+    saved = json.loads(next((tmp_path / "eval_runs").iterdir()).read_text())
+    assert saved["model"] == expected

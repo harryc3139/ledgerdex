@@ -6,7 +6,7 @@ from pathlib import Path
 
 import anthropic
 
-from ledgerdex.agent import AgentRun, Outcome, investigate
+from ledgerdex.agent import MODEL, AgentRun, Outcome, investigate
 from ledgerdex.approvals import submit
 from ledgerdex.audit import write_audit
 from ledgerdex.authz import Principal
@@ -15,11 +15,11 @@ from ledgerdex.models import AuditEntry
 
 
 def run_agent(
-    client: anthropic.Anthropic, db_path: Path, card_id: str, ts: str
+    client: anthropic.Anthropic, db_path: Path, card_id: str, ts: str, model: str = MODEL
 ) -> tuple[AgentRun, int | None]:
     """Investigate one card. Returns the run and the queued proposal's id, if there is one."""
     with closing(connect_ro(db_path)) as conn:
-        run = investigate(client, conn, card_id)
+        run = investigate(client, conn, card_id, model)
     with closing(connect_rw(db_path)) as conn:
         with conn:  # committed first, so the trail survives if queueing fails
             _audit_run(conn, run, ts)
