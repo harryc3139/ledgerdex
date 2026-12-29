@@ -98,7 +98,7 @@ def test_a_good_proposal_reaches_the_queue_with_its_trail(path, right):
     queued = rows(path, "SELECT id, card_id, status, created_by, root_cause, payload_json FROM proposed_action")
     assert queued[0][:-1] == (proposal_id, CARD, "PENDING", "agent", "unrecorded_sale")
     assert proposed_action_adapter.validate_json(queued[0][-1]) == run.proposal
-    assert rows(path, AGENT_AUDIT) == [("TOOL_CALL",)] * 3 + [("SUBMIT_PROPOSAL",)]
+    assert rows(path, AGENT_AUDIT) == [("TOOL_CALL",)] * 3 + [("AGENT_RUN",), ("SUBMIT_PROPOSAL",)]
     assert rows(path, ledger) == before
     trail = rows(path, "SELECT after_json FROM audit_log WHERE action = 'SUBMIT_PROPOSAL'")
     assert json.loads(trail[0][0])["run_id"] == run.run_id
@@ -178,7 +178,7 @@ def test_a_second_bad_proposal_ends_the_run_and_queues_nothing(path, right, how)
     run, proposal_id = run_agent(FakeAnthropic(reply(propose(bad)), reply(propose(bad))), path, CARD, TS)
     assert (run.outcome, run.proposal, proposal_id) == (Outcome.INVALID_PROPOSAL, None, None)
     assert rows(path, "SELECT * FROM proposed_action") == []
-    assert rows(path, AGENT_AUDIT) == [("TOOL_CALL",)] * 2 + [("AGENT_PROPOSAL_INVALID",)]
+    assert rows(path, AGENT_AUDIT) == [("TOOL_CALL",)] * 2 + [("AGENT_RUN",)]
 
 
 def test_two_proposals_at_once_are_both_refused(path, right):
@@ -219,7 +219,7 @@ def test_turn_cap_ends_the_run(path):
     client = FakeAnthropic(*(reply(counts()) for _ in range(MAX_TURNS + 1)))
     run, proposal_id = run_agent(client, path, CARD, TS)
     assert (run.outcome, proposal_id, len(client.requests)) == (Outcome.TURN_LIMIT, None, MAX_TURNS)
-    assert rows(path, AGENT_AUDIT)[-1] == ("AGENT_RUN_FAILED",)
+    assert rows(path, AGENT_AUDIT)[-1] == ("AGENT_RUN",)
 
 
 @pytest.mark.parametrize(
@@ -237,14 +237,62 @@ def test_a_cut_off_reply_is_never_acted_on(path, right, stop_reason, outcome):
         FakeAnthropic(reply(counts()), reply(propose(right), stop_reason=stop_reason)), path, CARD, TS
     )
     assert (run.outcome, proposal_id) == (outcome, None)
-    assert rows(path, AGENT_AUDIT) == [("TOOL_CALL",), ("AGENT_RUN_FAILED",)]
+    assert rows(path, AGENT_AUDIT) == [("TOOL_CALL",), ("AGENT_RUN",)]
 
 
 def test_an_api_failure_keeps_the_trail_so_far(path):
     error = anthropic.APIConnectionError(request=httpx.Request("POST", "https://example.invalid"))
     run, proposal_id = run_agent(FakeAnthropic(reply(counts()), error), path, CARD, TS)
     assert (run.outcome, proposal_id) == (Outcome.API_ERROR, None)
-    assert rows(path, AGENT_AUDIT) == [("TOOL_CALL",), ("AGENT_RUN_FAILED",)]
+    assert rows(path, AGENT_AUDIT) == [("TOOL_CALL",), ("AGENT_RUN",)]
+
+
+def run_entry(path, run):
+    """The run's AGENT_RUN audit entry. There must be exactly one."""
+    [(run_id, after)] = rows(path, "SELECT entity_id, after_json FROM audit_log WHERE action = 'AGENT_RUN'")
+    assert run_id == run.run_id
+    return json.loads(after)
+
+
+def test_a_successful_run_is_audited_and_linked_to_its_proposal(path, right):
+    client = FakeAnthropic(reply(counts()), reply(propose(right)))
+    run, proposal_id = run_agent(client, path, CARD, TS)
+    assert run_entry(path, run) == {
+        "card_id": CARD,
+        "outcome": "proposed",
+        "detail": None,
+        "model": "claude-haiku-5-5",
+        "models": ["claude-haiku-5-5", "claude-haiku-5-5"],
+        "input_tokens": 200,
+        "cache_read_tokens": 10,
+        "cache_write_tokens": 0,
+        "output_tokens": 20,
+    }
+    linked = (
+        "SELECT p.entity_id FROM audit_log r JOIN audit_log p"
+        " ON p.action = 'SUBMIT_PROPOSAL' AND json_extract(p.after_json, '$.run_id') = r.entity_id"
+        " WHERE r.action = 'AGENT_RUN'"
+    )
+    assert rows(path, linked) == [(str(proposal_id),)]
+
+
+def test_an_invalid_proposal_run_is_audited_with_its_reason(path, right):
+    bad = reply(propose(broken(right, "invented evidence")))
+    run, _ = run_agent(FakeAnthropic(bad, bad), path, CARD, TS)
+    entry = run_entry(path, run)
+    assert entry["outcome"] == "invalid_proposal"
+    assert "channel_order 999 does not exist" in entry["detail"]
+    assert (entry["input_tokens"], entry["output_tokens"]) == (200, 20)
+
+
+def test_an_api_error_on_the_first_turn_is_still_audited(path):
+    error = anthropic.APIConnectionError(request=httpx.Request("POST", "https://example.invalid"))
+    run, _ = run_agent(FakeAnthropic(error), path, CARD, TS, "claude-opus-5-5")
+    assert rows(path, AGENT_AUDIT) == [("AGENT_RUN",)]
+    entry = run_entry(path, run)
+    assert (entry["outcome"], entry["detail"]) == ("api_error", str(error))
+    assert (entry["model"], entry["models"]) == ("claude-opus-5-5", [])
+    assert not any(entry[k] for k in entry if k.endswith("_tokens"))
 
 
 def test_a_fallback_model_is_recorded_and_its_marker_sent_back(path, right):
@@ -308,7 +356,7 @@ def test_a_proposal_is_not_queued_if_its_audit_row_fails(path, right, monkeypatc
     with pytest.raises(sqlite3.OperationalError):
         run_agent(FakeAnthropic(reply(counts()), reply(propose(right))), path, CARD, TS)
     assert rows(path, "SELECT * FROM proposed_action") == []
-    assert rows(path, AGENT_AUDIT) == [("TOOL_CALL",)] * 2
+    assert rows(path, AGENT_AUDIT) == [("TOOL_CALL",)] * 2 + [("AGENT_RUN",)]
 
 
 def test_proposal_schema_uses_only_what_strict_mode_supports():

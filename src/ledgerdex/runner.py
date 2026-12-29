@@ -6,12 +6,23 @@ from pathlib import Path
 
 import anthropic
 
-from ledgerdex.agent import MODEL, AgentRun, Outcome, investigate
+from ledgerdex.agent import MODEL, AgentRun, investigate
 from ledgerdex.approvals import submit
 from ledgerdex.audit import write_audit
 from ledgerdex.authz import Principal
 from ledgerdex.db import connect_ro, connect_rw
 from ledgerdex.models import AuditEntry
+
+RUN_SUMMARY = {
+    "outcome",
+    "detail",
+    "model",
+    "models",
+    "input_tokens",
+    "cache_read_tokens",
+    "cache_write_tokens",
+    "output_tokens",
+}
 
 
 def run_agent(
@@ -30,6 +41,11 @@ def run_agent(
 
 
 def _audit_run(conn: sqlite3.Connection, run: AgentRun, ts: str) -> None:
+    """One TOOL_CALL per call, then one AGENT_RUN however it ended.
+
+    The run_id is their entity_id, and SUBMIT_PROPOSAL carries it too, which links them.
+    """
+
     def audit(action: str, after: dict) -> None:
         write_audit(
             conn,
@@ -45,7 +61,4 @@ def _audit_run(conn: sqlite3.Connection, run: AgentRun, ts: str) -> None:
 
     for call in run.tool_calls:
         audit("TOOL_CALL", call.model_dump(mode="json"))
-    if run.outcome is Outcome.INVALID_PROPOSAL:
-        audit("AGENT_PROPOSAL_INVALID", {"detail": run.detail})
-    elif run.outcome is not Outcome.PROPOSED:
-        audit("AGENT_RUN_FAILED", {"outcome": run.outcome.value, "detail": run.detail})
+    audit("AGENT_RUN", run.model_dump(mode="json", include=RUN_SUMMARY))
