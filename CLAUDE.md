@@ -44,6 +44,7 @@ Python 3.12, stdlib sqlite3, Pydantic v2, FastAPI + uvicorn, anthropic SDK, pyte
     .venv/bin/pytest -q                           # unit tests, no network
     .venv/bin/python -m ledgerdex init            # create ledgerdex.db, seed cards
     .venv/bin/python -m ledgerdex scenario 5      # print a scenario's evidence (--db PATH keeps it)
+    .venv/bin/python -m ledgerdex tool 7 get_counts '{"card_id": "base1-16"}'  # what the agent sees
 
 CLI and API commands are added here by the milestone that builds them.
 

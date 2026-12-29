@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from conftest import event
-from ledgerdex.models import NoAction, Reclassify, proposed_action_adapter
+from ledgerdex.models import Evidence, NoAction, Reclassify, proposed_action_adapter
 
 SHARED = {
     "root_cause": "wrong_condition",
@@ -72,3 +72,8 @@ def test_event_cannot_be_recorded_before_it_happened():
 def test_bad_timestamp_is_rejected(bad):
     with pytest.raises(ValidationError):
         event("SELL", 1, 1).model_validate(event("SELL", 1, 1).model_dump() | {"occurred_at": bad})
+
+
+def test_ids_too_big_for_sqlite_are_rejected():
+    with pytest.raises(ValidationError):
+        Evidence(source="ledger_event", id=2**63, note="x")

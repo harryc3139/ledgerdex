@@ -9,7 +9,6 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
-    PositiveInt,
     StringConstraints,
     TypeAdapter,
     model_validator,
@@ -27,6 +26,8 @@ def _check_timestamp(value: str) -> str:
 
 Timestamp = Annotated[str, AfterValidator(_check_timestamp)]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+# SQLite integers are 64-bit. A larger one from the model must fail validation, not crash a query.
+PositiveInt = Annotated[int, Field(gt=0, lt=2**63)]
 
 
 class Condition(StrEnum):
@@ -124,6 +125,7 @@ class ChannelOrder(Model):
 class Variance(Model):
     """Latest count of one SKU against the ledger as of that count."""
 
+    count_id: PositiveInt
     sku_id: PositiveInt
     condition: Condition
     counted_at: Timestamp
