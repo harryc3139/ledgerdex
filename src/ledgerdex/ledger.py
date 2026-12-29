@@ -113,7 +113,7 @@ def variance_for_card(conn: sqlite3.Connection, card_id: str) -> list[Variance]:
     SKUs that were never counted are left out: uncounted is unknown, not zero.
     """
     rows = conn.execute(
-        "SELECT s.id AS sku_id, s.condition, c.counted_at, c.counted_qty"
+        "SELECT s.id AS sku_id, s.condition, c.id AS count_id, c.counted_at, c.counted_qty"
         " FROM sku s JOIN physical_count c ON c.id = ("
         "   SELECT id FROM physical_count WHERE sku_id = s.id"
         "   ORDER BY counted_at DESC, id DESC LIMIT 1)"
@@ -122,6 +122,7 @@ def variance_for_card(conn: sqlite3.Connection, card_id: str) -> list[Variance]:
     ).fetchall()
     return [
         Variance(
+            count_id=row["count_id"],
             sku_id=row["sku_id"],
             condition=row["condition"],
             counted_at=row["counted_at"],

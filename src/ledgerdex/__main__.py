@@ -1,6 +1,7 @@
 """Command line entry point: python -m ledgerdex <command>."""
 
 import argparse
+import json
 import sqlite3
 import sys
 import tempfile
@@ -8,10 +9,12 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
-from ledgerdex.db import connect_rw, init_db, load_cards, seed_cards
+from ledgerdex.authz import Principal
+from ledgerdex.db import connect_ro, connect_rw, init_db, load_cards, seed_cards
 from ledgerdex.ledger import listed_by_channel, variance_for_card
 from ledgerdex.models import TIMESTAMP_FORMAT
 from ledgerdex.scenarios import ScenarioSpec, build_scenario, load_specs
+from ledgerdex.tools import ToolError, run_tool
 
 
 def _refuse_existing(path: Path) -> None:
@@ -29,10 +32,15 @@ def _init(path: Path) -> None:
     print(f"Created {path} with {len(cards)} cards.")
 
 
-def _scenario(scenario_id: int, path: Path | None) -> None:
+def _spec(scenario_id: int) -> ScenarioSpec:
     spec = next((s for s in load_specs() if s.id == scenario_id), None)
     if spec is None:
         sys.exit(f"No scenario {scenario_id} in data/scenarios.json.")
+    return spec
+
+
+def _scenario(scenario_id: int, path: Path | None) -> None:
+    spec = _spec(scenario_id)
     if path is not None:
         _refuse_existing(path)
     with tempfile.TemporaryDirectory() as scratch:
@@ -75,6 +83,25 @@ def _print_scenario(conn: sqlite3.Connection, spec: ScenarioSpec) -> None:
     print(f"\nCounted at {counted_at}. The answer is in data/scenarios.json.")
 
 
+def _tool(scenario_id: int, name: str, arguments: str) -> None:
+    """Call one agent tool exactly as the agent would, on a read-only connection."""
+    spec = _spec(scenario_id)
+    try:
+        parsed = json.loads(arguments)
+    except json.JSONDecodeError as error:
+        sys.exit(f"Arguments must be JSON: {error}")
+    with tempfile.TemporaryDirectory() as scratch:
+        path = Path(scratch) / "scenario.db"
+        with closing(connect_rw(path)) as conn:
+            build_scenario(conn, spec)
+        with closing(connect_ro(path)) as conn:
+            try:
+                result = run_tool(conn, Principal.AGENT, name, parsed)
+            except ToolError as error:
+                sys.exit(f"Tool error: {error}")
+    print(json.dumps(json.loads(result), indent=2))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="ledgerdex")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -83,11 +110,17 @@ def main() -> None:
     scenario = commands.add_parser("scenario", help="build one scenario and print its evidence")
     scenario.add_argument("id", type=int)
     scenario.add_argument("--db", type=Path, help="also keep the database at this path")
+    tool = commands.add_parser("tool", help="run one agent tool on a scenario and print its JSON")
+    tool.add_argument("id", type=int)
+    tool.add_argument("name")
+    tool.add_argument("arguments", help='JSON, for example \'{"card_id": "base1-16"}\'')
     args = parser.parse_args()
     if args.command == "init":
         _init(args.db)
     elif args.command == "scenario":
         _scenario(args.id, args.db)
+    elif args.command == "tool":
+        _tool(args.id, args.name, args.arguments)
 
 
 if __name__ == "__main__":

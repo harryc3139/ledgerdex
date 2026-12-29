@@ -33,6 +33,7 @@ All share `root_cause`, `evidence[]`, `confidence` and `rationale`.
 | Evidence item | `{source, id, note}`; every id is verified in code before queueing | Default |
 | Confidence | `low` / `medium` / `high` | Default |
 | `NoAction` / `insufficient_evidence` | Included (required by D4 option C) | Chosen via D4 |
+| Root cause must match the action | `RecordMissingSale` = `unrecorded_sale`, `ResolveOversell` = `double_listed`, `Reclassify` = `wrong_condition`, `NoAction` = `insufficient_evidence`. Any other pair is rejected in code | Chosen |
 | Approving a `Reclassify` | The approver checks the actual card first. If the count was wrong, they reject it and recount | Chosen |
 
 ## D3. Permission model: B (Chosen)

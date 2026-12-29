@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from conftest import event
-from ledgerdex.models import NoAction, Reclassify, proposed_action_adapter
+from ledgerdex.models import Evidence, NoAction, Reclassify, RootCause, proposed_action_adapter
 
 SHARED = {
     "root_cause": "wrong_condition",
@@ -72,3 +72,30 @@ def test_event_cannot_be_recorded_before_it_happened():
 def test_bad_timestamp_is_rejected(bad):
     with pytest.raises(ValidationError):
         event("SELL", 1, 1).model_validate(event("SELL", 1, 1).model_dump() | {"occurred_at": bad})
+
+
+def test_ids_too_big_for_sqlite_are_rejected():
+    with pytest.raises(ValidationError):
+        Evidence(source="ledger_event", id=2**63, note="x")
+
+
+ACTIONS = {
+    "unrecorded_sale": {"type": "record_missing_sale", "sku_id": 1, "quantity": 1, "order_ref": "A-1"},
+    "double_listed": {"type": "resolve_oversell", "sku_id": 1, "quantity": 1, "order_refs": ["A-1"]},
+    "wrong_condition": {"type": "reclassify", "from_sku_id": 1, "to_sku_id": 2, "quantity": 1},
+    "insufficient_evidence": {"type": "no_action"},
+}
+
+
+@pytest.mark.parametrize("cause", RootCause)
+@pytest.mark.parametrize("matching_cause", ACTIONS)
+def test_root_cause_must_match_the_action(matching_cause, cause):
+    payload = SHARED | ACTIONS[matching_cause] | {"root_cause": cause.value}
+    if cause == matching_cause:
+        action = proposed_action_adapter.validate_python(payload)
+        assert action.root_cause is cause
+        assert proposed_action_adapter.validate_json(action.model_dump_json()) == action
+    else:
+        with pytest.raises(ValidationError) as error:
+            proposed_action_adapter.validate_python(payload)
+        assert [e["loc"][-1] for e in error.value.errors()] == ["root_cause"]
