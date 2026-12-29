@@ -31,8 +31,8 @@ def stored(conn):
     with conn:
         append_event(conn, event("RECEIVE", 3, 1))
         conn.execute(
-            "INSERT INTO proposed_action (payload_json, created_by, created_at)"
-            """ VALUES ('{"root_cause": "wrong_condition"}', 'agent', ?)""",
+            "INSERT INTO proposed_action (card_id, payload_json, created_by, created_at)"
+            """ VALUES ('base1-4', '{"root_cause": "wrong_condition"}', 'agent', ?)""",
             (day(1),),
         )
     return conn
@@ -58,9 +58,10 @@ def test_ledger_and_audit_are_append_only(stored, statement):
     "statement",
     [
         "UPDATE proposed_action SET payload_json = '{}'",
+        "UPDATE proposed_action SET card_id = 'base1-2'",
         "DELETE FROM proposed_action",
-        "INSERT OR REPLACE INTO proposed_action (id, payload_json, created_by, created_at)"
-        " SELECT id, '{}', created_by, created_at FROM proposed_action",
+        "INSERT OR REPLACE INTO proposed_action (id, card_id, payload_json, created_by, created_at)"
+        " SELECT id, card_id, '{}', created_by, created_at FROM proposed_action",
     ],
 )
 def test_proposal_content_cannot_change(stored, statement):

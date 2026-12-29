@@ -19,6 +19,11 @@ class ToolError(Exception):
     """A bad call the agent can correct. The message is safe to show it."""
 
 
+def explain(error: ValidationError) -> str:
+    """Say what was wrong and where, short enough for the agent to act on."""
+    return "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors())
+
+
 # Strict tool schemas reject limits such as `minimum`, so arguments use plain types and an
 # id that does not exist is caught by the lookup.
 
@@ -188,8 +193,7 @@ def run_tool(
     try:
         args = tool.args.model_validate(arguments, strict=True)
     except ValidationError as error:
-        problems = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors())
-        raise ToolError(f"invalid arguments for {name}: {problems}") from error
+        raise ToolError(f"invalid arguments for {name}: {explain(error)}") from error
     try:
         result = tool.run(conn, args)
     except OverflowError as error:

@@ -31,11 +31,12 @@ Python 3.12, stdlib sqlite3, Pydantic v2, FastAPI + uvicorn, anthropic SDK, pyte
 - Tests never hit the network. Use the scripted fake Anthropic client.
 
 ## Anthropic API
-- Model `claude-opus-5-5`; set `output_config.effort` explicitly.
+- Default model `claude-haiku-5-5` (`run-agent --model` overrides it); set
+  `output_config.effort` explicitly.
 - Hand-written tool loop. Append the full `response.content`, thinking blocks
   included, to history unchanged.
-- Forced `tool_choice` is rejected by this model: use `auto` with a `strict: true`
-  terminal tool, `propose_action`.
+- Never force `tool_choice`: Haiku 5.5 accepts it but then skips thinking, and Opus 5.5
+  rejects it. Use `auto` with a `strict: true` terminal tool, `propose_action`.
 - Check `stop_reason` (refusal, max_tokens) before reading content. Turn cap: 12.
 
 ## Commands
@@ -45,6 +46,7 @@ Python 3.12, stdlib sqlite3, Pydantic v2, FastAPI + uvicorn, anthropic SDK, pyte
     .venv/bin/python -m ledgerdex init            # create ledgerdex.db, seed cards
     .venv/bin/python -m ledgerdex scenario 5      # print a scenario's evidence (--db PATH keeps it)
     .venv/bin/python -m ledgerdex tool 7 get_counts '{"card_id": "base1-16"}'  # what the agent sees
+    .venv/bin/python -m ledgerdex run-agent 3     # live model, costs money; needs API credentials
 
 CLI and API commands are added here by the milestone that builds them.
 
