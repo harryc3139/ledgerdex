@@ -34,14 +34,14 @@ flowchart LR
 
 These are enforced in code, not requested in the prompt.
 
-| Risk | What stops it |
-|---|---|
-| The agent writes to the database | Its tools get a read-only SQLite connection. There are four fixed lookups and no SQL tool |
-| It approves its own proposal | The capability map lets the agent read and propose, and the approver approve and reject. Neither can do both |
-| It cites records that don't exist | Every cited id is looked up. A bad proposal gets one repair, then the run ends and nothing is queued |
-| The same fix is approved twice | A decision is final. A correction must also move the book closer to the count, and can't enter an eBay order twice |
-| Something fails halfway | The decision, ledger events and audit rows share one transaction |
-| History gets rewritten | SQLite triggers block updates and deletes on the ledger and the audit log |
+| Risk                              | What stops it                                                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| The agent writes to the database  | Its tools get a read-only SQLite connection. There are four fixed lookups and no SQL tool                          |
+| It approves its own proposal      | The capability map lets the agent read and propose, and the approver approve and reject. Neither can do both       |
+| It cites records that don't exist | Every cited id is looked up. A bad proposal gets one repair, then the run ends and nothing is queued               |
+| The same fix is approved twice    | A decision is final. A correction must also move the book closer to the count, and can't enter an eBay order twice |
+| Something fails halfway           | The decision, ledger events and audit rows share one transaction                                                   |
+| History gets rewritten            | SQLite triggers block updates and deletes on the ledger and the audit log                                          |
 
 ## Try it
 
@@ -86,18 +86,18 @@ answer is "not enough evidence". Six are easy. Twelve are hard, with ordinary sa
 near misses mixed in. The agent never sees the label, and its prompt describes the causes in business
 terms without giving the exact rules.
 
-| | Haiku 5.5, 3 runs | Rules baseline |
-|---|---|---|
-| Root cause accuracy, mean (range across runs) | 98% (94% to 100%) | 100% |
-| Whole fix right: cause, SKU, quantity and order | 53/54 | 18/18 |
-| Wrong ledger changes proposed | 0/54 | 0/18 |
+|                                                 | Haiku 5.5, 3 runs | Rules baseline |
+| ----------------------------------------------- | ----------------- | -------------- |
+| Root cause accuracy, mean (range across runs)   | 98% (94% to 100%) | 100%           |
+| Whole fix right: cause, SKU, quantity and order | 53/54             | 18/18          |
+| Wrong ledger changes proposed                   | 0/54              | 0/18           |
 
-| Cause | Precision | Recall |
-|---|---|---|
-| `unrecorded_sale` | 15/15 | 15/15 |
-| `double_listed` | 15/15 | 15/15 |
-| `wrong_condition` | 14/14 | 14/15 |
-| `insufficient_evidence` | 9/10 | 9/9 |
+| Cause                   | Precision | Recall |
+| ----------------------- | --------- | ------ |
+| `unrecorded_sale`       | 15/15     | 15/15  |
+| `double_listed`         | 15/15     | 15/15  |
+| `wrong_condition`       | 14/14     | 14/15  |
+| `insufficient_evidence` | 9/10      | 9/9    |
 
 **The one miss** was scenario 11, run 3. One condition was a card over and another a card under. The
 agent said a mis-sorted card was possible, but that no record showed it, and asked for a recount. It
@@ -118,38 +118,41 @@ The full list, with my reasons, is in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 **Data: ledger, counts and a separate eBay order feed.** With only the ledger and the counts, I could
 see that something was wrong but not why. The order feed gives the agent somewhere to start.
-*Rejected:* ledger and counts only, because a missing sale would be a guess. A separate listings
+_Rejected:_ ledger and counts only, because a missing sale would be a guess. A separate listings
 table, because it would repeat what the ledger already says and could drift from it.
 
 **Actions: one type per cause, plus "no action".** I want the agent to say it doesn't have enough
-evidence instead of guessing. *Rejected:* a single generic adjustment, which hides the reason from the
+evidence instead of guessing. _Rejected:_ a single generic adjustment, which hides the reason from the
 approver and can't move stock between two conditions. A free-form list of ledger changes, which would
 let the model write to the ledger by proxy.
 
 **Permissions: a capability map and a read-only connection.** The agent can hallucinate, so it can only
-propose, and a person has to approve. *Rejected:* permission checks alone, because one bug could let
+propose, and a person has to approve. _Rejected:_ permission checks alone, because one bug could let
 the agent write. A hash-chained audit log, which I left out of this version.
 
 **Scenarios: easy and hard cases, plus controls.** Easy cases alone wouldn't prove much. If the agent
 guesses, wrong causes end up in the records and any later analysis of why stock goes missing is wrong
-too. *Rejected:* 15 clean cases, which would have been too easy to learn from.
+too. _Rejected:_ 15 clean cases, which would have been too easy to learn from.
 
 **Approve or reject, no editing.** What the approver saw is exactly what gets applied.
 
 ## Limitations
 
-- The scenarios are synthetic, and each has one problem. Real books can have several at once.
-- 18 scenarios is a small set. Repeating them shows consistency, not how the agent does on new cases.
-- Two steps depend on the seller: checking the actual card before approving a reclassify, and
-  cancelling the eBay order after an oversell.
-- Resolving an oversell adds the unit back but keeps both sales in the ledger, so sales totals still
-  include the cancelled one.
-- The API uses fixed tokens and listens only on this machine. It is not real authentication.
-- The triggers stop the application rewriting history. They don't stop someone who can edit the
-  database file.
+- **The data is synthetic, small and tidy.** There are 18 scenarios with one problem each, built from
+  clear definitions, so a rules baseline also solves them all. Repeating them shows consistency, not
+  how the agent does on new cases. Whether it beats rules on messy, real records is the next thing to
+  test.
+- **Some steps still depend on the seller:** checking the actual card before approving a reclassify,
+  and cancelling the eBay order after an oversell.
+
+Smaller gaps:
+
+- After an oversell, both sales stay in the ledger, so sales totals include the cancelled one.
+- The API uses fixed tokens and runs only on this machine. It is not real authentication.
+- Someone who can edit the database file could still rewrite history.
 - Tool calls are audited when a run ends, so a run killed partway leaves no trail.
-- Text inside records is treated as data, and the agent can't write, so a prompt injection could at
-  worst produce a bad proposal. I haven't tested one.
+- I haven't tested prompt injection. The agent can't write to the ledger, so the worst case should be
+  a bad proposal that a person still has to approve.
 
 **Next:** try it on a real seller's records, then report which causes come up most, so the seller can
 fix the source of the problem.
