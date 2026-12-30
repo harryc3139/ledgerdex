@@ -1,0 +1,1269 @@
+{
+  "created_at": "2026-12-30T10:53:16Z",
+  "solver": "claude-haiku-5-5",
+  "summary": {
+    "accuracy": {
+      "hits": 53,
+      "total": 54
+    },
+    "accuracy_by_run": [
+      {
+        "hits": 18,
+        "total": 18
+      },
+      {
+        "hits": 18,
+        "total": 18
+      },
+      {
+        "hits": 17,
+        "total": 18
+      }
+    ],
+    "fix_accuracy": {
+      "hits": 53,
+      "total": 54
+    },
+    "by_difficulty": {
+      "easy": {
+        "hits": 17,
+        "total": 18
+      },
+      "hard": {
+        "hits": 36,
+        "total": 36
+      }
+    },
+    "by_cause": {
+      "unrecorded_sale": {
+        "precision": {
+          "hits": 15,
+          "total": 15
+        },
+        "recall": {
+          "hits": 15,
+          "total": 15
+        }
+      },
+      "double_listed": {
+        "precision": {
+          "hits": 15,
+          "total": 15
+        },
+        "recall": {
+          "hits": 15,
+          "total": 15
+        }
+      },
+      "wrong_condition": {
+        "precision": {
+          "hits": 14,
+          "total": 14
+        },
+        "recall": {
+          "hits": 14,
+          "total": 15
+        }
+      },
+      "insufficient_evidence": {
+        "precision": {
+          "hits": 9,
+          "total": 10
+        },
+        "recall": {
+          "hits": 9,
+          "total": 9
+        }
+      }
+    },
+    "by_confidence": {
+      "low": {
+        "hits": 0,
+        "total": 0
+      },
+      "medium": {
+        "hits": 33,
+        "total": 34
+      },
+      "high": {
+        "hits": 20,
+        "total": 20
+      }
+    },
+    "confusion": {
+      "unrecorded_sale": {
+        "unrecorded_sale": 15,
+        "double_listed": 0,
+        "wrong_condition": 0,
+        "insufficient_evidence": 0,
+        "no_answer": 0
+      },
+      "double_listed": {
+        "unrecorded_sale": 0,
+        "double_listed": 15,
+        "wrong_condition": 0,
+        "insufficient_evidence": 0,
+        "no_answer": 0
+      },
+      "wrong_condition": {
+        "unrecorded_sale": 0,
+        "double_listed": 0,
+        "wrong_condition": 14,
+        "insufficient_evidence": 1,
+        "no_answer": 0
+      },
+      "insufficient_evidence": {
+        "unrecorded_sale": 0,
+        "double_listed": 0,
+        "wrong_condition": 0,
+        "insufficient_evidence": 9,
+        "no_answer": 0
+      }
+    },
+    "wrong_fixes": {
+      "hits": 0,
+      "total": 54
+    },
+    "outcomes": {
+      "proposed": 54
+    },
+    "cost_usd": 0.091235055
+  },
+  "cases": [
+    {
+      "scenario_id": 1,
+      "run": 1,
+      "difficulty": "easy",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "2390dee2f0924ac88656625405120a6b",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 5569,
+      "cache_read_tokens": 9077,
+      "output_tokens": 1059
+    },
+    {
+      "scenario_id": 2,
+      "run": 1,
+      "difficulty": "easy",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "387689d5007b48c2838629cca8d7a5c1",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 5607,
+      "cache_read_tokens": 9077,
+      "output_tokens": 1254
+    },
+    {
+      "scenario_id": 3,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "51b122bc8c334c45a2c327fbd8738290",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 7169,
+      "cache_read_tokens": 9729,
+      "output_tokens": 1848
+    },
+    {
+      "scenario_id": 4,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "39c671a6849f4bb49a84343bbd46910d",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 7212,
+      "cache_read_tokens": 9628,
+      "output_tokens": 1942
+    },
+    {
+      "scenario_id": 5,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "30221173aae14b65bf06f44fd7e15a19",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 7420,
+      "cache_read_tokens": 9829,
+      "output_tokens": 1760
+    },
+    {
+      "scenario_id": 6,
+      "run": 1,
+      "difficulty": "easy",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "cc532a58536b45ff8b0ee9f9e5b04469",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 5931,
+      "cache_read_tokens": 9171,
+      "output_tokens": 1573
+    },
+    {
+      "scenario_id": 7,
+      "run": 1,
+      "difficulty": "easy",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "88a4a44ed1394f67a98a9e906049f197",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 5997,
+      "cache_read_tokens": 9171,
+      "output_tokens": 2269
+    },
+    {
+      "scenario_id": 8,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "ab0385f1735d4f329cfd0f76cef72e88",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 7655,
+      "cache_read_tokens": 9823,
+      "output_tokens": 2333
+    },
+    {
+      "scenario_id": 9,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "8c440d66af6e4c62af16813f8ad48ca9",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 7416,
+      "cache_read_tokens": 9722,
+      "output_tokens": 4340
+    },
+    {
+      "scenario_id": 10,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "d420a431abfe42d0a4b591f5c173ac8f",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 7815,
+      "cache_read_tokens": 9923,
+      "output_tokens": 2489
+    },
+    {
+      "scenario_id": 11,
+      "run": 1,
+      "difficulty": "easy",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "7e8024063ea444cbac5047550ef508a4",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 5545,
+      "cache_read_tokens": 8918,
+      "output_tokens": 1668
+    },
+    {
+      "scenario_id": 12,
+      "run": 1,
+      "difficulty": "easy",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "9bb7e13c27114689ad44aa77c5e99692",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 5523,
+      "cache_read_tokens": 8918,
+      "output_tokens": 1524
+    },
+    {
+      "scenario_id": 13,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "af0ee1fd0c5b4eeb95ff0147ba7ee091",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 6746,
+      "cache_read_tokens": 9475,
+      "output_tokens": 3608
+    },
+    {
+      "scenario_id": 14,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "cc408ac52fee465f81e522bb80e12705",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 7361,
+      "cache_read_tokens": 9676,
+      "output_tokens": 3010
+    },
+    {
+      "scenario_id": 15,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "43ab921ab2aa45898ce769c13ae9eab2",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 7405,
+      "cache_read_tokens": 9676,
+      "output_tokens": 2628
+    },
+    {
+      "scenario_id": 16,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "insufficient_evidence",
+      "predicted": "insufficient_evidence",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "f6e71b2f9fa0412286c1cd7f85f71bd3",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 6758,
+      "cache_read_tokens": 9396,
+      "output_tokens": 2317
+    },
+    {
+      "scenario_id": 17,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "insufficient_evidence",
+      "predicted": "insufficient_evidence",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "4f4534d39dca4f9bae8e352cd16705c6",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 6956,
+      "cache_read_tokens": 9490,
+      "output_tokens": 2756
+    },
+    {
+      "scenario_id": 18,
+      "run": 1,
+      "difficulty": "hard",
+      "expected": "insufficient_evidence",
+      "predicted": "insufficient_evidence",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "fbedf84f38174c0ca6566e2672c9681e",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 6655,
+      "cache_read_tokens": 9391,
+      "output_tokens": 2197
+    },
+    {
+      "scenario_id": 1,
+      "run": 2,
+      "difficulty": "easy",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "39d3e802a19d4b2bb57678168664fcb7",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 485,
+      "cache_read_tokens": 14123,
+      "output_tokens": 1309
+    },
+    {
+      "scenario_id": 2,
+      "run": 2,
+      "difficulty": "easy",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "7022b991440a4fc0a9f572c9eba82af6",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 552,
+      "cache_read_tokens": 14123,
+      "output_tokens": 1175
+    },
+    {
+      "scenario_id": 3,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "aad30dbec61b42dfb88933d9a93c85dc",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1525,
+      "cache_read_tokens": 15427,
+      "output_tokens": 1890
+    },
+    {
+      "scenario_id": 4,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "6531b89986ef4a109d8e61f41e37baea",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1533,
+      "cache_read_tokens": 15225,
+      "output_tokens": 1899
+    },
+    {
+      "scenario_id": 5,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "fbe6539647ff447fa38804b06e0b41fb",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1639,
+      "cache_read_tokens": 15627,
+      "output_tokens": 2275
+    },
+    {
+      "scenario_id": 6,
+      "run": 2,
+      "difficulty": "easy",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "da1b7e6c13414e75a682a26fb9880edb",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 789,
+      "cache_read_tokens": 14311,
+      "output_tokens": 2341
+    },
+    {
+      "scenario_id": 7,
+      "run": 2,
+      "difficulty": "easy",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "d623763ab2184c9ba9402b752a01df24",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 847,
+      "cache_read_tokens": 14311,
+      "output_tokens": 1717
+    },
+    {
+      "scenario_id": 8,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "1e5a0be401e04ee5a88bfb86421a0db4",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1814,
+      "cache_read_tokens": 15615,
+      "output_tokens": 2737
+    },
+    {
+      "scenario_id": 9,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "124e5a0cb7a447499ce3fc8535303725",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1750,
+      "cache_read_tokens": 15413,
+      "output_tokens": 4322
+    },
+    {
+      "scenario_id": 10,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "d74e64c2840b4c928e550a3764954d25",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1963,
+      "cache_read_tokens": 15815,
+      "output_tokens": 2425
+    },
+    {
+      "scenario_id": 11,
+      "run": 2,
+      "difficulty": "easy",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "b89fce015ca24a0d9a6c3540d50cdd62",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 650,
+      "cache_read_tokens": 13805,
+      "output_tokens": 1434
+    },
+    {
+      "scenario_id": 12,
+      "run": 2,
+      "difficulty": "easy",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "1536084015e241e08502ab0e8208c0c8",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 740,
+      "cache_read_tokens": 13805,
+      "output_tokens": 1510
+    },
+    {
+      "scenario_id": 13,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "1ff6fc961a9d498583406cce386c7847",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1670,
+      "cache_read_tokens": 14919,
+      "output_tokens": 3076
+    },
+    {
+      "scenario_id": 14,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "40e54b54b879467985102ba47b918c0a",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1788,
+      "cache_read_tokens": 15321,
+      "output_tokens": 3071
+    },
+    {
+      "scenario_id": 15,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "74f9ffb02797468f96bca481aaa4232d",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1694,
+      "cache_read_tokens": 15321,
+      "output_tokens": 2309
+    },
+    {
+      "scenario_id": 16,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "insufficient_evidence",
+      "predicted": "insufficient_evidence",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "ad651fd6b24848f1b518c46b0b7a69ee",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1462,
+      "cache_read_tokens": 14761,
+      "output_tokens": 2463
+    },
+    {
+      "scenario_id": 17,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "insufficient_evidence",
+      "predicted": "insufficient_evidence",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "d04cb618566649239aed25edcd7332d1",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1469,
+      "cache_read_tokens": 14949,
+      "output_tokens": 3471
+    },
+    {
+      "scenario_id": 18,
+      "run": 2,
+      "difficulty": "hard",
+      "expected": "insufficient_evidence",
+      "predicted": "insufficient_evidence",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "986c059d4a6d45f9b9ac74d81eea55b8",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1295,
+      "cache_read_tokens": 14751,
+      "output_tokens": 2322
+    },
+    {
+      "scenario_id": 1,
+      "run": 3,
+      "difficulty": "easy",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "9a0aa5678c0047a78188d969ccb06d95",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 483,
+      "cache_read_tokens": 14123,
+      "output_tokens": 1034
+    },
+    {
+      "scenario_id": 2,
+      "run": 3,
+      "difficulty": "easy",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "bd5c3bf5bb0342c389789336b4219a01",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 547,
+      "cache_read_tokens": 14123,
+      "output_tokens": 1138
+    },
+    {
+      "scenario_id": 3,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "4f22ec704233419bb40b203e8530e43b",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1513,
+      "cache_read_tokens": 15427,
+      "output_tokens": 1592
+    },
+    {
+      "scenario_id": 4,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "8c1496b0a2754e198017de90ceb0310b",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1516,
+      "cache_read_tokens": 15225,
+      "output_tokens": 2295
+    },
+    {
+      "scenario_id": 5,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "unrecorded_sale",
+      "predicted": "unrecorded_sale",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "29d39287d1b44f62b88fc934c0183a9b",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1666,
+      "cache_read_tokens": 15627,
+      "output_tokens": 2013
+    },
+    {
+      "scenario_id": 6,
+      "run": 3,
+      "difficulty": "easy",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "00e94c0765e942789a3254f9d8c09d47",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 15102,
+      "output_tokens": 1845
+    },
+    {
+      "scenario_id": 7,
+      "run": 3,
+      "difficulty": "easy",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "b704d371fc28416a9452cf5eaa320058",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 791,
+      "cache_read_tokens": 14311,
+      "output_tokens": 2711
+    },
+    {
+      "scenario_id": 8,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "7f8f647c1cca4ea89883d9177a9a077d",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1806,
+      "cache_read_tokens": 15615,
+      "output_tokens": 2418
+    },
+    {
+      "scenario_id": 9,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "b310550116434108bdf70eb5b0b04cf1",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1788,
+      "cache_read_tokens": 15413,
+      "output_tokens": 3599
+    },
+    {
+      "scenario_id": 10,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "double_listed",
+      "predicted": "double_listed",
+      "fix_correct": true,
+      "confidence": "high",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "370a086ee2d346adb6540b0091716e95",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1957,
+      "cache_read_tokens": 15815,
+      "output_tokens": 2574
+    },
+    {
+      "scenario_id": 11,
+      "run": 3,
+      "difficulty": "easy",
+      "expected": "wrong_condition",
+      "predicted": "insufficient_evidence",
+      "fix_correct": false,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "c3a148d38de942d198f000b7eaff6ba1",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 10,
+      "cache_write_tokens": 1824,
+      "cache_read_tokens": 19358,
+      "output_tokens": 2186
+    },
+    {
+      "scenario_id": 12,
+      "run": 3,
+      "difficulty": "easy",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "1633a3d477474947af74c25199037b15",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 852,
+      "cache_read_tokens": 13805,
+      "output_tokens": 1589
+    },
+    {
+      "scenario_id": 13,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "3e21e51fccee49deb38d45fada92ddf5",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1620,
+      "cache_read_tokens": 14919,
+      "output_tokens": 3686
+    },
+    {
+      "scenario_id": 14,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "2a6d4f4628d544508fcd603b355581f5",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1745,
+      "cache_read_tokens": 15321,
+      "output_tokens": 2701
+    },
+    {
+      "scenario_id": 15,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "wrong_condition",
+      "predicted": "wrong_condition",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "5b579ccdff7049acb0d3a51bf6bfc579",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1720,
+      "cache_read_tokens": 15321,
+      "output_tokens": 2710
+    },
+    {
+      "scenario_id": 16,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "insufficient_evidence",
+      "predicted": "insufficient_evidence",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "9f799d3e4fe14656866aa7298d779451",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1406,
+      "cache_read_tokens": 14761,
+      "output_tokens": 2556
+    },
+    {
+      "scenario_id": 17,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "insufficient_evidence",
+      "predicted": "insufficient_evidence",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "b55dacc1064f40d3bb1819163fad5411",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1519,
+      "cache_read_tokens": 14949,
+      "output_tokens": 5080
+    },
+    {
+      "scenario_id": 18,
+      "run": 3,
+      "difficulty": "hard",
+      "expected": "insufficient_evidence",
+      "predicted": "insufficient_evidence",
+      "fix_correct": true,
+      "confidence": "medium",
+      "outcome": "proposed",
+      "detail": null,
+      "run_id": "8612e30681964dc58ac4606fee052ace",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5",
+        "claude-haiku-5-5"
+      ],
+      "input_tokens": 8,
+      "cache_write_tokens": 1297,
+      "cache_read_tokens": 14751,
+      "output_tokens": 1988
+    }
+  ]
+}
