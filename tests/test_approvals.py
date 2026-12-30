@@ -10,6 +10,7 @@ from ledgerdex.approvals import AlreadyDecided, CannotApply, UnknownProposal, ap
 from ledgerdex.audit import read_audit
 from ledgerdex.authz import NotAuthorized, Principal
 from ledgerdex.db import connect_rw
+from ledgerdex.eval import expected_fix
 from ledgerdex.ledger import append_event, import_order, record_count, variance_for_card
 from ledgerdex.models import (
     ChannelOrder,
@@ -84,24 +85,9 @@ def desk(conn):
 
 
 def right_proposal(conn, spec):
-    """What a correct agent would propose, worked out from the answer key."""
-    skus = dict(conn.execute("SELECT condition, id FROM sku WHERE card_id = ?", (spec.card_id,)).fetchall())
-    sku = skus[spec.condition]
-    orders = "SELECT order_ref FROM channel_order o WHERE sku_id = ? AND ordered_at < ?"
-    counted_at = conn.execute("SELECT MAX(counted_at) FROM physical_count").fetchone()[0]
-    match spec.root_cause:
-        case RootCause.UNRECORDED_SALE:
-            missing = " AND NOT EXISTS (SELECT 1 FROM ledger_event e WHERE e.ref = o.order_ref)"
-            [(ref,)] = conn.execute(orders + missing, (sku, counted_at)).fetchall()
-            fields = {"type_": "record_missing_sale", "sku_id": sku, "order_ref": ref}
-        case RootCause.DOUBLE_LISTED:
-            ref = conn.execute(orders + " ORDER BY ordered_at DESC", (sku, counted_at)).fetchone()[0]
-            fields = {"type_": "resolve_oversell", "sku_id": sku, "order_refs": [ref]}
-        case RootCause.WRONG_CONDITION:
-            fields = {"type_": "reclassify", "from_sku_id": sku, "to_sku_id": skus[spec.counted_as]}
-        case RootCause.INSUFFICIENT_EVIDENCE:
-            return propose(conn, "no_action", spec.root_cause, spec.card_id)
-    return propose(conn, cause=spec.root_cause, card_id=spec.card_id, quantity=spec.quantity, **fields)
+    """The eval's own idea of a correct fix, so this also checks that the eval is right."""
+    fix = expected_fix(conn, spec)
+    return propose(conn, fix.pop("type"), spec.root_cause, spec.card_id, **fix)
 
 
 @pytest.mark.parametrize("spec", load_specs(), ids=lambda s: f"{s.id}-{s.root_cause}")
