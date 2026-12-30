@@ -47,6 +47,9 @@ Python 3.12, stdlib sqlite3, Pydantic v2, FastAPI + uvicorn, anthropic SDK, pyte
     .venv/bin/python -m ledgerdex scenario 5      # print a scenario's evidence (--db PATH keeps it)
     .venv/bin/python -m ledgerdex tool 7 get_counts '{"card_id": "base1-16"}'  # what the agent sees
     .venv/bin/python -m ledgerdex run-agent 3     # live model, costs money; needs API credentials
+    export LEDGERDEX_APPROVER_TOKEN=$(openssl rand -hex 16)   # LEDGERDEX_AGENT_TOKEN is optional
+    .venv/bin/python -m ledgerdex serve --db scenario-3.db    # approval API on 127.0.0.1:8000
+    curl -X POST -H "Authorization: Bearer $LEDGERDEX_APPROVER_TOKEN" localhost:8000/proposals/1/approve
 
 CLI and API commands are added here by the milestone that builds them.
 

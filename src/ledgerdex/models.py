@@ -1,6 +1,6 @@
 """The ontology: every typed object that business logic passes around."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Self
 
@@ -15,6 +15,10 @@ from pydantic import (
 )
 
 TIMESTAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+
+
+def utc_now() -> str:
+    return datetime.now(UTC).strftime(TIMESTAMP_FORMAT)
 
 
 def _check_timestamp(value: str) -> str:
@@ -57,6 +61,13 @@ class Confidence(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
+
+
+class ProposalStatus(StrEnum):
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"  # accepted, with nothing to change in the ledger (NoAction)
+    REJECTED = "REJECTED"
+    APPLIED = "APPLIED"  # accepted, and the ledger was corrected
 
 
 class Model(BaseModel):
@@ -138,6 +149,7 @@ class Variance(Model):
 
 
 class AuditEntry(Model):
+    id: PositiveInt | None = None
     ts: Timestamp
     actor: Literal["seed", "agent", "approver"]
     action: Text
@@ -202,4 +214,20 @@ ProposedAction = Annotated[
     RecordMissingSale | ResolveOversell | Reclassify | NoAction,
     Field(discriminator="type"),
 ]
+
+
+class StoredProposal(Model):
+    """A proposal in the queue, with the decision on it once there is one."""
+
+    id: PositiveInt
+    card_id: Text
+    proposal: ProposedAction
+    status: ProposalStatus
+    created_by: Literal["agent"]
+    created_at: Timestamp
+    decided_by: Literal["approver"] | None = None
+    decided_at: Timestamp | None = None
+    decision_reason: Text | None = None
+
+
 proposed_action_adapter: TypeAdapter[ProposedAction] = TypeAdapter(ProposedAction)

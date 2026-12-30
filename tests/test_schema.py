@@ -81,7 +81,38 @@ def test_proposal_decision_can_change(stored):
 
 def test_proposal_cannot_be_decided_without_an_approver(stored):
     with pytest.raises(sqlite3.IntegrityError, match="CHECK"), stored:
-        stored.execute("UPDATE proposed_action SET status = 'APPLIED'")
+        stored.execute("UPDATE proposed_action SET status = 'APPROVED'")
+
+
+DECIDE = "UPDATE proposed_action SET status = ?, decided_by = 'approver', decided_at = ?, decision_reason = 'x'"
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [["APPLIED"], ["REJECTED", "APPROVED"], ["REJECTED", "APPLIED"], ["APPROVED", "REJECTED"],
+     ["APPROVED", "APPLIED", "APPLIED"]],
+    ids="-".join,
+)
+def test_a_decision_cannot_be_skipped_or_changed(stored, steps):
+    for status in steps[:-1]:
+        stored.execute(DECIDE, (status, day(3)))
+    with pytest.raises(sqlite3.IntegrityError, match="already decided"):
+        stored.execute(DECIDE, (steps[-1], day(3)))
+
+
+def test_applying_cannot_rewrite_the_decision(stored):
+    stored.execute(DECIDE, ("APPROVED", day(3)))
+    with pytest.raises(sqlite3.IntegrityError, match="already decided"):
+        stored.execute(DECIDE, ("APPLIED", day(4)))
+
+
+def test_a_proposal_must_start_pending(stored):
+    with pytest.raises(sqlite3.IntegrityError, match="start as PENDING"):
+        stored.execute(
+            "INSERT INTO proposed_action (card_id, payload_json, created_by, created_at, status,"
+            " decided_by, decided_at) VALUES ('base1-4', '{}', 'agent', ?, 'APPROVED', 'approver', ?)",
+            (day(1), day(1)),
+        )
 
 
 def test_valid_event_is_accepted(conn):

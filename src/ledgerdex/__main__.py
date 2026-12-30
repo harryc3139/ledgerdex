@@ -2,30 +2,28 @@
 
 import argparse
 import json
+import os
 import sqlite3
 import sys
 import tempfile
 from contextlib import closing
-from datetime import UTC, datetime
 from pathlib import Path
 
 import anthropic
+import uvicorn
 
 from ledgerdex.agent import MODEL, AgentRun
+from ledgerdex.api import create_app
 from ledgerdex.authz import Principal
 from ledgerdex.db import connect_ro, connect_rw, init_db, load_cards, seed_cards
 from ledgerdex.ledger import listed_by_channel, variance_for_card
-from ledgerdex.models import TIMESTAMP_FORMAT
+from ledgerdex.models import utc_now
 from ledgerdex.runner import run_agent
 from ledgerdex.scenarios import ScenarioSpec, build_scenario, load_specs
 from ledgerdex.tools import ToolError, run_tool
 
 
 RUNS_DIR = Path("eval_runs")
-
-
-def _now() -> str:
-    return datetime.now(UTC).strftime(TIMESTAMP_FORMAT)
 
 
 def _refuse_existing(path: Path) -> None:
@@ -39,7 +37,7 @@ def _init(path: Path) -> None:
     with closing(connect_rw(path)) as conn:
         init_db(conn)
         with conn:
-            seed_cards(conn, cards, _now())
+            seed_cards(conn, cards, utc_now())
     print(f"Created {path} with {len(cards)} cards.")
 
 
@@ -125,7 +123,7 @@ def _run_agent(scenario_id: int, path: Path | None, model: str) -> None:
         sys.exit(f"Cannot reach {model}: {error}")
     with closing(connect_rw(path)) as conn:
         build_scenario(conn, spec)
-    run, proposal_id = run_agent(client, path, spec.card_id, _now(), model)
+    run, proposal_id = run_agent(client, path, spec.card_id, utc_now(), model)
     RUNS_DIR.mkdir(exist_ok=True)
     transcript = RUNS_DIR / f"scenario-{scenario_id}-{run.run_id}.json"
     transcript.write_text(run.model_dump_json(indent=2))
@@ -145,6 +143,19 @@ def _print_run(run: AgentRun, proposal_id: int | None) -> None:
     )
 
 
+def _serve(path: Path, port: int) -> None:
+    """Serve the approval API on this machine only. Tokens come from the environment."""
+    names = {p: f"LEDGERDEX_{p.name}_TOKEN" for p in Principal}
+    tokens = {p: os.environ[name] for p, name in names.items() if os.environ.get(name)}
+    if Principal.APPROVER not in tokens:
+        sys.exit(f"Set {names[Principal.APPROVER]} to a secret of your choice first.")
+    try:
+        app = create_app(path, tokens)
+    except ValueError as error:
+        sys.exit(f"Cannot serve: {error}")
+    uvicorn.run(app, host="127.0.0.1", port=port)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="ledgerdex")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -161,6 +172,9 @@ def main() -> None:
     agent.add_argument("id", type=int)
     agent.add_argument("--db", type=Path, help="where to create the database (default scenario-<id>.db)")
     agent.add_argument("--model", default=MODEL, help="model to run (default %(default)s)")
+    serve = commands.add_parser("serve", help="serve the approval API on 127.0.0.1")
+    serve.add_argument("--db", type=Path, default=Path("ledgerdex.db"))
+    serve.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     if args.command == "init":
         _init(args.db)
@@ -170,6 +184,8 @@ def main() -> None:
         _tool(args.id, args.name, args.arguments)
     elif args.command == "run-agent":
         _run_agent(args.id, args.db, args.model)
+    elif args.command == "serve":
+        _serve(args.db, args.port)
 
 
 if __name__ == "__main__":
